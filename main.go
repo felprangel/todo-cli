@@ -39,7 +39,15 @@ func main() {
 		}
 
 	case "add":
-		fmt.Println("TODO")
+		if len(args) < 2 {
+			printUsageAndExit()
+		}
+
+		err := add(args[1])
+
+		if err != nil {
+			log.Fatalf("erro: %v", err)
+		}
 
 	case "done":
 		fmt.Println("TODO")
@@ -91,6 +99,51 @@ func list() error {
 	}
 
 	writer.Flush()
+
+	return nil
+}
+
+func add(task string) error {
+	data, err := os.ReadFile("todo.json")
+
+	if err != nil {
+		if !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("add: erro ao abrir arquivo: %w", err)
+		}
+
+		data = []byte("[]")
+	}
+
+	var todos []Todo
+
+	err = json.Unmarshal(data, &todos)
+
+	if err != nil {
+		return fmt.Errorf("add: erro ao parsear json: %w", err)
+	}
+
+	taskId := 1
+	lastIndex := len(todos) - 1
+
+	if lastIndex >= 0 {
+		lastTask := todos[lastIndex]
+		taskId = lastTask.Id + 1
+	}
+
+	newTask := Todo{Id: taskId, Task: task, Done: false}
+	todos = append(todos, newTask)
+
+	newData, err := json.Marshal(todos)
+
+	if err != nil {
+		return fmt.Errorf("add: erro json encode: %w", err)
+	}
+
+	err = os.WriteFile("todo.json", newData, 0644)
+
+	if err != nil {
+		return fmt.Errorf("add: erro ao salvar arquivo: %w", err)
+	}
 
 	return nil
 }
