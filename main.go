@@ -65,15 +65,30 @@ func printUsageAndExit() {
 	os.Exit(1)
 }
 
-func list() error {
+func readTodoFile() ([]byte, error) {
 	data, err := os.ReadFile("todo.json")
 
 	if err != nil {
 		if !errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("list: erro ao abrir arquivo: %w", err)
+			return nil, fmt.Errorf("readFile: erro ao abrir arquivo: %w", err)
 		}
 
+		return nil, nil
+	}
+
+	return data, nil
+}
+
+func list() error {
+	data, err := readTodoFile()
+
+	if err != nil {
+		return fmt.Errorf("list: erro ao abrir arquivo: %w", err)
+	}
+
+	if data == nil {
 		fmt.Println("Sem tarefas por enquanto!")
+
 		return nil
 	}
 
@@ -104,13 +119,14 @@ func list() error {
 }
 
 func add(task string) error {
-	data, err := os.ReadFile("todo.json")
+	data, err := readTodoFile()
 
 	if err != nil {
-		if !errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("add: erro ao abrir arquivo: %w", err)
-		}
+		return fmt.Errorf("add: erro ao abrir arquivo: %w", err)
 
+	}
+
+	if data == nil {
 		data = []byte("[]")
 	}
 
