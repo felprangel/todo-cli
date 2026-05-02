@@ -17,7 +17,28 @@ func main() {
 	args := os.Args[1:]
 
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, USAGE)
-		os.Exit(1)
+		printUsageAndExit()
 	}
+
+	switch args[0] {
+	case "list":
+		fmt.Println("TODO")
+
+	case "add":
+		fmt.Println("TODO")
+
+	case "done":
+		fmt.Println("TODO")
+
+	case "remove":
+		fmt.Println("TODO")
+
+	default:
+		printUsageAndExit()
+	}
+}
+
+func printUsageAndExit() {
+	fmt.Fprintln(os.Stderr, USAGE)
+	os.Exit(1)
 }
